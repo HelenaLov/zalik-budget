@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Залік: Бюджетна система</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--card:#26172d;--line:#3a2744;--ink:#fff;--mut:#c9b8d6;--rose:#ff8fa3;--dusk:#8f7aa8;--ok:#7fe0a8;--bad:#ff6b7f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.1}
+button,input,select{font:inherit}
+input,select{font-size:16px;background:#120a16;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;width:100%;min-height:44px}
+button{min-height:44px;border-radius:10px;border:0;padding:10px 18px;cursor:pointer;background:var(--rose);color:#1a0f1f;font-weight:600}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+.hide{display:none!important}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:28px 0 18px;border-bottom:1px solid var(--line)}
+header h1{font-weight:300;font-size:clamp(32px,6vw,52px)}
+header h1 b{font-weight:600;color:var(--rose)}
+header p{color:var(--mut);margin:8px 0 0}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+nav button{background:transparent;color:var(--mut);border:1px solid var(--line)}
+nav button[aria-selected=true]{background:var(--dusk);color:#fff;border-color:var(--dusk)}
+</style>
+<header><div class="wrap">
+<h1>Бюджетна <b>система</b></h1>
+<p>Залік: білет з теорії та тест із розрахунками</p>
+<nav role="tablist">
+<button id="t-start" role="tab" aria-selected="true">Вхід</button>
+<button id="t-ticket" role="tab" aria-selected="false">Мій білет</button>
+<button id="t-test" role="tab" aria-selected="false">Тест</button>
+</nav>
+</div></header>
+
+<style>
+section{padding:28px 0 48px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:6px}
+.note{font-size:14px;color:var(--mut)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin-top:8px}
+</style>
+<section id="v-start"><div class="wrap">
+<div class="panel">
+<h2 style="font-size:28px;margin-bottom:16px">Вхід на залік</h2>
+<div class="grid2">
+<div><label for="f-name">Прізвище та ім'я</label><input id="f-name" autocomplete="name"></div>
+<div><label for="f-group">Група</label><input id="f-group"></div>
+<div><label for="f-num">Номер у списку групи (1–25)</label><input id="f-num" type="number" min="1" max="25" inputmode="numeric"></div>
+<div><label for="f-code">Код заліку від викладача</label><input id="f-code" inputmode="numeric" placeholder="необов'язково"></div>
+</div>
+<div class="err" id="f-err"></div>
+<div class="row"><button id="b-go">Отримати білет</button><span class="note">Кожен номер у списку отримує окремий білет. Код заліку перемішує білети.</span></div>
+</div>
+</div></section>
+
+<style>
+.ticket{background:var(--card);border:1px solid var(--line);border-radius:16px;display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);overflow:hidden}
+.tnum{background:var(--rose);color:#1a0f1f;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px}
+.tnum span{font-size:14px;font-weight:600}
+.tnum b{font-family:"Inter Tight";font-size:96px;font-weight:600;line-height:1}
+.tbody{padding:24px}
+.tbody h2{font-size:clamp(22px,3.4vw,30px);font-weight:600}
+.tbody ol{padding-left:20px;margin:14px 0 0}
+.who{color:var(--mut);font-size:14px;margin-bottom:10px}
+.timer{font-family:"Inter Tight";font-size:40px;font-weight:300}
+@media(max-width:600px){.ticket{grid-template-columns:1fr}.tnum{flex-direction:row;gap:12px}.tnum b{font-size:56px}}
+</style>
+<section id="v-ticket" class="hide"><div class="wrap">
+<div class="ticket">
+<div class="tnum"><span>Білет №</span><b id="tk-n"></b></div>
+<div class="tbody">
+<div class="who" id="tk-who"></div>
+<h2 id="tk-q"></h2>
+<p class="note" style="margin:12px 0 0">У відповіді розкрийте:</p>
+<ol id="tk-p"></ol>
+</div>
+</div>
+<div class="row"><span class="timer" id="tm">15:00</span><button class="ghost" id="b-tm">Старт підготовки (15 хв)</button><button id="b-totest">Перейти до тесту</button></div>
+</div></section>
+
+<style>
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin-bottom:18px}
+.bar i{display:block;height:100%;background:var(--rose);width:0}
+.qhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mut);font-size:14px;margin-bottom:10px}
+.q{font-size:clamp(19px,2.6vw,23px);font-weight:600;margin:0 0 18px;font-family:"Inter Tight"}
+.opts{display:grid;gap:10px}
+.opts button{background:#120a16;color:var(--ink);border:1px solid var(--line);text-align:left;font-weight:400}
+.opts button.sel{border-color:var(--rose);background:#3a1f33}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-bottom:20px}
+.res div{background:#120a16;border-radius:12px;padding:16px}
+.res b{display:block;font-family:"Inter Tight";font-size:44px;font-weight:600;line-height:1.1}
+.res .pass{color:var(--ok)}.res .fail{color:var(--bad)}
+.rv{border-top:1px solid var(--line);padding:14px 0}
+.rv .y{color:var(--ok)}.rv .n{color:var(--bad)}
+.rv p{margin:4px 0;font-size:15px}
+</style>
+<section id="v-test" class="hide"><div class="wrap">
+<div class="panel" id="tst-setup">
+<h2 style="font-size:28px">Тест з розрахунками</h2>
+<p class="note">Кожен студент отримує свій порядок питань і варіантів. Можна користуватися калькулятором. Зараховано від 60%.</p>
+<div class="grid2" style="margin-top:14px"><div><label for="f-cnt">Кількість питань</label><select id="f-cnt"><option value="20">20 випадкових з 40</option><option value="40">Усі 40</option><option value="10">10 (швидка розминка)</option></select></div></div>
+<div class="row"><button id="b-start">Почати тест</button></div>
+<div class="err" id="t-err"></div>
+</div>
+<div class="panel hide" id="tst-run">
+<div class="bar"><i id="pg"></i></div>
+<div class="qhead"><span id="qn"></span><span id="qt">0:00</span></div>
+<p class="q" id="qq"></p>
+<div class="opts" id="qo"></div>
+<div class="row"><button class="ghost" id="b-prev">Назад</button><button id="b-next">Далі</button></div>
+</div>
+<div class="panel hide" id="tst-res">
+<h2 style="font-size:28px;margin-bottom:8px" id="r-title">Результат</h2>
+<p class="note" id="sv-msg" style="margin:0 0 16px"></p>
+<div class="res" id="r-box"></div>
+<div class="row" style="margin:0 0 10px"><button id="b-copy">Скопіювати результат</button><button class="ghost" id="b-again">Пройти ще раз</button></div>
+<div class="note" id="cp-msg"></div>
+<h3 style="margin:22px 0 4px;font-size:20px">Розбір відповідей</h3>
+<div id="r-list"></div>
+</div>
+</div></section>
+
+
+
+<script>
+{
+// ▼▼▼ ВСТАВТЕ СЮДИ АДРЕСУ ВЕБ-ЗАСТОСУНКУ GOOGLE APPS SCRIPT (див. інструкцію) ▼▼▼
+const SHEET_URL = "";
+// ▲▲▲
+const T=[{t:"Що таке бюджет і бюджетна система України?",p:["Визначення бюджету", "Що входить до бюджетної системи"]},
+{t:"Які бюджети входять до бюджетної системи України?",p:["Державний бюджет", "Місцеві бюджети: які саме"]},
+{t:"Назвіть і поясніть 4 принципи бюджетної системи",p:["Принципи за ст. 7 Бюджетного кодексу", "Приклад до кожного"]},
+{t:"Що таке бюджетний період?",p:["Тривалість бюджетного періоду", "Коли починається і закінчується"]},
+{t:"Назвіть стадії бюджетного процесу",p:["Перелік стадій", "Що відбувається на кожній"]},
+{t:"Хто складає, приймає і виконує Державний бюджет?",p:["Роль Кабміну і Мінфіну", "Роль Верховної Ради і Казначейства"]},
+{t:"Що таке доходи бюджету?",p:["Види доходів", "Приклади податків"]},
+{t:"Що таке видатки бюджету?",p:["На що витрачає держава", "Поточні і капітальні видатки"]},
+{t:"Що таке дефіцит і профіцит бюджету?",p:["Визначення", "Приклад з числами"]},
+{t:"Чим загальний фонд бюджету відрізняється від спеціального?",p:["Загальний фонд", "Спеціальний фонд, приклад"]},
+{t:"Що таке державний борг?",p:["Навіщо держава позичає", "Внутрішній і зовнішній борг"]},
+{t:"Що таке місцевий бюджет? Звідки громада отримує гроші?",p:["Визначення", "2–3 джерела доходів громади"]},
+{t:"Що таке дотація і субвенція?",p:["Визначення", "Чим вони відрізняються"]},
+{t:"Яку роль відіграє Державна казначейська служба?",p:["Що робить Казначейство", "Навіщо воно потрібне"]},
+{t:"Хто контролює використання бюджетних коштів?",p:["Державні органи контролю", "Громадський контроль"]},
+{t:"Що таке бюджетна класифікація?",p:["Для чого вона потрібна", "Приклади класифікацій"]},
+{t:"Що таке кошторис бюджетної установи?",p:["Визначення на прикладі коледжу", "Що в ньому зазначають"]},
+{t:"Що таке резервний фонд бюджету?",p:["Для чого він", "Який граничний розмір"]},
+{t:"Що таке громадський бюджет (бюджет участі)?",p:["Як працює", "Приклад проєкту"]},
+{t:"Де громадяни можуть побачити, як витрачаються бюджетні кошти?",p:["Назвіть 2 портали", "Що там можна знайти"]},
+{t:"Що таке бюджетне правопорушення?",p:["Визначення", "Приклад"]},
+{t:"Що таке ПДФО і куди він зараховується?",p:["Ставка ПДФО", "Розподіл між бюджетами"]},
+{t:"Які пріоритети Державного бюджету в умовах воєнного стану?",p:["Головний пріоритет", "Роль міжнародної допомоги"]},
+{t:"Основні показники Державного бюджету на 2027 рік",p:["Доходи і видатки", "Мінімальна зарплата"]},
+{t:"Що таке бюджетна децентралізація?",p:["Суть реформи", "Що отримали громади"]}];
+const Q=[
+["Зарплата — 10 000 грн. ПДФО 18%?", ["1 800 грн", "1 000 грн", "2 200 грн", "500 грн"], "10 000 × 0,18 = 1 800 грн."],
+["Зарплата — 10 000 грн. Військовий збір 5%?", ["500 грн", "1 800 грн", "50 грн", "1 000 грн"], "10 000 × 0,05 = 500 грн."],
+["Зарплата — 10 000 грн. Скільки «на руки» після ПДФО 18% і військового збору 5%?", ["7 700 грн", "8 200 грн", "9 500 грн", "7 300 грн"], "10 000 − 1 800 − 500 = 7 700 грн."],
+["Зарплата — 10 000 грн. ЄСВ роботодавця 22%?", ["2 200 грн", "1 800 грн", "220 грн", "2 000 грн"], "10 000 × 0,22 = 2 200 грн."],
+["Мінімальна зарплата 2027 р. — 9 546 грн. ПДФО 18% з неї?", ["1 718,28 грн", "1 909,20 грн", "477,30 грн", "954,60 грн"], "9 546 × 0,18 = 1 718,28 грн."],
+["Мінімальна зарплата — 9 546 грн. Військовий збір 5%?", ["477,30 грн", "954,60 грн", "95,46 грн", "1 718,28 грн"], "9 546 × 0,05 = 477,30 грн."],
+["Мінімальна зарплата — 9 546 грн. Скільки «на руки» після ПДФО 18% і військового збору 5%?", ["7 350,42 грн", "7 827,72 грн", "9 068,70 грн", "8 591,40 грн"], "9 546 − 1 718,28 − 477,30 = 7 350,42 грн."],
+["Мінімальний ЄСВ у 2027 р.: 22% від 9 546 грн?", ["2 100,12 грн", "1 909,20 грн", "954,60 грн", "2 200 грн"], "9 546 × 0,22 = 2 100,12 грн."],
+["Ціна товару без ПДВ — 1 000 грн. ПДВ 20%?", ["200 грн", "100 грн", "166,67 грн", "20 грн"], "1 000 × 0,2 = 200 грн."],
+["Ціна без ПДВ — 2 500 грн. Ціна разом з ПДВ 20%?", ["3 000 грн", "2 700 грн", "2 520 грн", "3 500 грн"], "2 500 × 1,2 = 3 000 грн."],
+["Ціна з ПДВ — 600 грн. Скільки в ній ПДВ?", ["100 грн", "120 грн", "60 грн", "200 грн"], "600 : 6 = 100 грн (600 × 20/120)."],
+["Доходи бюджету — 100 млн грн, видатки — 120 млн. Що маємо?", ["Дефіцит 20 млн грн", "Профіцит 20 млн грн", "Дефіцит 220 млн грн", "Баланс"], "Видатки більші за доходи на 20 млн → дефіцит."],
+["Доходи — 90 млн грн, видатки — 85 млн. Що маємо?", ["Профіцит 5 млн грн", "Дефіцит 5 млн грн", "Профіцит 175 млн грн", "Дефіцит 15 млн грн"], "Доходи більші за видатки на 5 млн → профіцит."],
+["Бюджет-2027: доходи ≈5,6 трлн грн, видатки ≈7,22 трлн. Дефіцит?", ["≈1,62 трлн грн", "≈12,82 трлн грн", "≈2,62 трлн грн", "≈1,26 трлн грн"], "7,22 − 5,6 = 1,62 трлн грн."],
+["Видатки загального фонду громади — 200 млн грн. Резервний фонд — 1%. Скільки?", ["2 млн грн", "20 млн грн", "0,2 млн грн", "1 млн грн"], "200 × 0,01 = 2 млн грн."],
+["План доходів — 50 млн грн, фактично надійшло 55 млн. Виконання плану?", ["110%", "105%", "90%", "155%"], "55 : 50 × 100 = 110%."],
+["План доходів — 80 млн грн, надійшло 72 млн. Виконання плану?", ["90%", "72%", "111%", "80%"], "72 : 80 × 100 = 90%."],
+["На території громади сплачено 10 млн грн ПДФО. Громада отримує 64%. Скільки?", ["6,4 млн грн", "3,6 млн грн", "6 млн грн", "64 млн грн"], "10 × 0,64 = 6,4 млн грн."],
+["Доходи громади — 80 млн грн, з них податкові — 60 млн. Частка податкових?", ["75%", "60%", "80%", "25%"], "60 : 80 × 100 = 75%."],
+["Доходи громади — 120 млн грн, з них трансферти — 30 млн. Частка трансфертів?", ["25%", "30%", "40%", "4%"], "30 : 120 × 100 = 25%."],
+["Видатки громади — 150 млн грн, на освіту — 45 млн. Частка освіти?", ["30%", "45%", "33%", "15%"], "45 : 150 × 100 = 30%."],
+["Видатки громади — 60 млн грн, жителів — 20 000. Видатки на 1 жителя?", ["3 000 грн", "300 грн", "1 200 грн", "30 000 грн"], "60 000 000 : 20 000 = 3 000 грн."],
+["Доходи громади — 80 млн грн, жителів — 25 000. Доходи на 1 жителя?", ["3 200 грн", "320 грн", "2 000 грн", "32 000 грн"], "80 000 000 : 25 000 = 3 200 грн."],
+["Доходи бюджету зросли зі 100 до 108 млн грн. На скільки відсотків?", ["8%", "108%", "0,8%", "18%"], "(108 − 100) : 100 × 100 = 8%."],
+["Видатки скоротилися з 200 до 180 млн грн. На скільки відсотків?", ["10%", "20%", "18%", "11%"], "(200 − 180) : 200 × 100 = 10%."],
+["Громаді виділили субвенцію 2 млн грн, використали 1,7 млн. Залишок?", ["0,3 млн грн", "3,7 млн грн", "1,3 млн грн", "0,7 млн грн"], "2 − 1,7 = 0,3 млн грн. Його можна використати лише за цільовим призначенням."],
+["У кошторисі 2 працівники з окладом 12 000 грн. Річний фонд оплати праці?", ["288 000 грн", "24 000 грн", "144 000 грн", "240 000 грн"], "2 × 12 000 × 12 = 288 000 грн."],
+["Річний фонд оплати праці — 288 000 грн. ЄСВ 22%?", ["63 360 грн", "28 800 грн", "57 600 грн", "6 336 грн"], "288 000 × 0,22 = 63 360 грн."],
+["Стипендія — 2 000 грн на місяць, 25 студентів, 10 місяців. Скільки потрібно на рік?", ["500 000 грн", "50 000 грн", "250 000 грн", "20 000 грн"], "2 000 × 25 × 10 = 500 000 грн."],
+["Коледж платить за комунальні послуги 15 000 грн на місяць. Скільки за рік?", ["180 000 грн", "150 000 грн", "15 000 грн", "165 000 грн"], "15 000 × 12 = 180 000 грн."],
+["Прибуток підприємства — 500 000 грн. Податок на прибуток 18%?", ["90 000 грн", "50 000 грн", "18 000 грн", "100 000 грн"], "500 000 × 0,18 = 90 000 грн."],
+["ФОП 3 групи (ставка 5%) отримав дохід 100 000 грн. Єдиний податок?", ["5 000 грн", "3 000 грн", "500 грн", "20 000 грн"], "100 000 × 0,05 = 5 000 грн."],
+["ФОП 2 групи платить єдиний податок 20% мінзарплати (9 546 грн). Скільки на місяць?", ["1 909,20 грн", "954,60 грн", "2 100,12 грн", "1 718,28 грн"], "9 546 × 0,2 = 1 909,20 грн."],
+["ФОП 1–2 груп платить військовий збір 10% мінзарплати (9 546 грн). Скільки на місяць?", ["954,60 грн", "477,30 грн", "1 909,20 грн", "95,46 грн"], "9 546 × 0,1 = 954,60 грн."],
+["Грошова оцінка земельної ділянки — 500 000 грн, ставка податку — 1%. Податок за рік?", ["5 000 грн", "50 000 грн", "500 грн", "10 000 грн"], "500 000 × 0,01 = 5 000 грн."],
+["Квартира 75 м², пільга — 60 м². Ставка — 95,46 грн за 1 м² понад пільгу. Податок на нерухомість?", ["1 431,90 грн", "7 159,50 грн", "5 727,60 грн", "954,60 грн"], "(75 − 60) × 95,46 = 15 × 95,46 = 1 431,90 грн."],
+["Громада взяла кредит 100 млн грн під 10% річних. Відсотки за рік?", ["10 млн грн", "1 млн грн", "110 млн грн", "100 млн грн"], "100 × 0,1 = 10 млн грн."],
+["Україна отримала $1 млн допомоги. Курс — 47,1 грн/$. Скільки це в гривнях?", ["47,1 млн грн", "4,71 млн грн", "471 млн грн", "1 млн грн"], "1 000 000 × 47,1 = 47 100 000 грн."],
+["Громадський бюджет — 1 млн грн. Перемогли проєкти на 350 тис. і 400 тис. Скільки залишилось?", ["250 тис. грн", "750 тис. грн", "650 тис. грн", "50 тис. грн"], "1 000 − 350 − 400 = 250 тис. грн."],
+["На оборону в бюджеті-2027 — ≈4,8 трлн грн із ≈7,22 трлн видатків. Частка оборони?", ["≈67%", "≈48%", "≈33%", "≈86%"], "4,8 : 7,22 × 100 ≈ 66,5% ≈ 67%."]
+];
+const $=id=>document.getElementById(id);
+const h=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hash=s=>{let x=2166136261;for(const c of s){x^=c.charCodeAt(0);x=Math.imul(x,16777619)}return x>>>0};
+const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const shuf=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const perm=code=>{const b=[...Array(25).keys()];return code?shuf(b,rng(hash("bk"+code))):b};
+let S={};try{S=JSON.parse(localStorage.getItem("bs-user")||"{}")}catch(e){}
+["name","group","num","code"].forEach(k=>{if(S[k])$("f-"+k).value=S[k]});
+const views=["start","ticket","test"];
+const show=v=>{views.forEach(x=>{$("v-"+x).classList.toggle("hide",x!==v);$("t-"+x).setAttribute("aria-selected",x===v)});scrollTo(0,0)};
+views.forEach(v=>$("t-"+v).onclick=()=>{if((v==="ticket"||v==="test")&&!S.ok){show("start");$("f-err").textContent="Спочатку заповніть дані та отримайте білет.";return}show(v)});
+const renderTicket=()=>{const i=perm(S.code)[S.num-1];const t=T[i];$("tk-n").textContent=i+1;$("tk-who").textContent=S.name+" · "+S.group;$("tk-q").textContent=t.t;$("tk-p").innerHTML=t.p.map(x=>"<li>"+h(x)+"</li>").join("")};
+$("b-go").onclick=()=>{const n=$("f-name").value.trim(),g=$("f-group").value.trim(),num=+$("f-num").value,c=$("f-code").value.trim();
+if(!n||!g){$("f-err").textContent="Вкажіть ПІБ і групу.";return}
+if(!(num>=1&&num<=25&&Number.isInteger(num))){$("f-err").textContent="Номер у списку — від 1 до 25.";return}
+$("f-err").textContent="";S={name:n,group:g,num,code:c,ok:1};try{localStorage.setItem("bs-user",JSON.stringify(S))}catch(e){}renderTicket();show("ticket")};
+if(S.ok&&S.num)renderTicket();
+let tmI=null;
+$("b-tm").onclick=()=>{clearInterval(tmI);let s=900;const f=()=>{$("tm").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");if(s--<=0){clearInterval(tmI);$("tm").textContent="Час!"}};f();tmI=setInterval(f,1000)};
+$("b-totest").onclick=()=>show("test");
+let run=null,qI=null;
+const draw=()=>{const k=run.i,it=run.items[k];$("pg").style.width=(k/run.items.length*100)+"%";$("qn").textContent="Питання "+(k+1)+" з "+run.items.length;$("qq").textContent=Q[it.q][0];
+$("qo").innerHTML=it.o.map((o,j)=>'<button data-j="'+j+'" class="'+(run.ans[k]===j?"sel":"")+'">'+h(Q[it.q][1][o])+"</button>").join("");
+$("b-prev").disabled=k===0;$("b-next").textContent=k===run.items.length-1?"Завершити":"Далі"};
+$("qo").onclick=e=>{const b=e.target.closest("button");if(!b)return;run.ans[run.i]=+b.dataset.j;draw()};
+$("b-start").onclick=()=>{const n=+$("f-cnt").value;const r=rng(hash(S.name+"|"+S.group+"|"+S.code+"|"+n));
+const qs=shuf([...Q.keys()],r).slice(0,n);run={items:qs.map(q=>({q,o:shuf([0,1,2,3],r)})),ans:[],i:0,t0:Date.now()};
+$("tst-setup").classList.add("hide");$("tst-res").classList.add("hide");$("tst-run").classList.remove("hide");draw();
+clearInterval(qI);qI=setInterval(()=>{const s=Math.floor((Date.now()-run.t0)/1000);$("qt").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")},1000)};
+$("b-prev").onclick=()=>{if(run.i>0){run.i--;draw()}};
+$("b-next").onclick=()=>{
+if(run.i<run.items.length-1){run.i++;draw();return}
+const miss=run.items.findIndex((_,k)=>run.ans[k]===undefined);if(miss>=0&&!run.warned){run.warned=1;run.i=miss;draw();$("qn").textContent="Є питання без відповіді — питання "+(miss+1)+". Натисніть «Завершити» ще раз, щоб здати.";return}
+finish()};
+const finish=()=>{clearInterval(qI);const tot=run.items.length;let ok=0;
+const list=run.items.map((it,k)=>{const pick=run.ans[k]===undefined?-1:it.o[run.ans[k]];const y=pick===0;if(y)ok++;
+return '<div class="rv"><p><b>'+(k+1)+". "+h(Q[it.q][0])+'</b></p><p class="'+(y?"y":"n")+'">'+(y?"✓ Правильно: ":"✗ Ваша відповідь: "+(pick<0?"—":h(Q[it.q][1][pick]))+" · Правильно: ")+h(Q[it.q][1][0])+"</p><p class=\"note\">"+h(Q[it.q][2])+"</p></div>"}).join("");
+const pct=Math.round(ok/tot*100),pass=pct>=60,sec=Math.floor((Date.now()-run.t0)/1000),time=Math.floor(sec/60)+" хв "+sec%60+" с";
+const tn=perm(S.code)[S.num-1]+1;
+run.txt="Залік «Бюджетна система»\n"+S.name+", група "+S.group+", № у списку "+S.num+", білет №"+tn+"\nТест: "+ok+" з "+tot+" ("+pct+"%) — "+(pass?"зараховано":"не зараховано")+"\nЧас: "+time+(S.code?"\nКод заліку: "+S.code:"");
+$("r-box").innerHTML='<div>Правильних<b>'+ok+" / "+tot+'</b></div><div>Результат<b class="'+(pass?"pass":"fail")+'">'+pct+'%</b></div><div>Час<b style="font-size:30px">'+time+"</b></div>";
+$("r-title").textContent=S.name+": "+(pass?"тест зараховано":"тест не зараховано");
+$("r-list").innerHTML=list;$("cp-msg").textContent="";
+$("tst-run").classList.add("hide");$("tst-res").classList.remove("hide");scrollTo(0,0);
+send({name:S.name,group:S.group,num:S.num,ticket:tn,code:S.code||"",ok,tot,pct,pass,time})};
+const sv=t=>$("sv-msg").textContent=t;
+function send(r){if(!SHEET_URL){sv("Скопіюйте результат і надішліть викладачу.");return}
+sv("Надсилаю результат викладачу…");
+fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(r)})
+.then(()=>sv("✓ Результат автоматично надіслано викладачу."))
+.catch(()=>sv("Немає з'єднання — результат не надіслано. Скопіюйте його і надішліть викладачу."))}
+$("b-copy").onclick=()=>{navigator.clipboard.writeText(run.txt).then(()=>$("cp-msg").textContent="Скопійовано. Надішліть викладачу.").catch(()=>$("cp-msg").textContent=run.txt)};
+$("b-again").onclick=()=>{$("tst-res").classList.add("hide");$("tst-setup").classList.remove("hide")};
+
+}
+</script>
+</body>
